@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Search Hub</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+overflow:hidden;
+}
+
+header{
+display:flex;
+align-items:center;
+background:#020617;
+padding:10px;
+border-bottom:1px solid #1e293b;
+}
+
+#logo{
+font-weight:bold;
+margin-right:20px;
+}
+
+#searchBar{
+flex:1;
+display:flex;
+}
+
+#searchInput{
+flex:1;
+padding:10px;
+border:none;
+outline:none;
+border-radius:6px 0 0 6px;
+}
+
+#searchBtn{
+padding:10px 15px;
+background:#2563eb;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:0 6px 6px 0;
+}
+
+#newTab{
+margin-left:10px;
+background:#1e293b;
+border:none;
+color:white;
+padding:8px 12px;
+cursor:pointer;
+border-radius:6px;
+}
+
+#settingsBtn{
+margin-left:10px;
+background:#1e293b;
+border:none;
+color:white;
+padding:8px 12px;
+cursor:pointer;
+border-radius:6px;
+}
+
+#tabs{
+display:flex;
+background:#020617;
+border-bottom:1px solid #1e293b;
+}
+
+.tab{
+padding:8px 14px;
+cursor:pointer;
+border-right:1px solid #1e293b;
+}
+
+.tab.active{
+background:#1e293b;
+}
+
+iframe{
+width:100%;
+height:calc(100vh - 90px);
+border:none;
+}
+
+#settings{
+position:fixed;
+right:20px;
+top:60px;
+width:220px;
+background:#020617;
+border:1px solid #1e293b;
+padding:15px;
+display:none;
+border-radius:8px;
+}
+
+#bookmarks{
+position:fixed;
+left:10px;
+bottom:10px;
+background:#020617;
+padding:10px;
+border-radius:8px;
+max-height:200px;
+overflow:auto;
+}
+
+.bookmark{
+cursor:pointer;
+padding:4px;
+}
+
+.loading{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div id="logo">Search Hub</div>
+
+<div id="searchBar">
+<input id="searchInput" placeholder="Search DuckDuckGo...">
+<button id="searchBtn">Search</button>
+</div>
+
+<button id="newTab">New Tab</button>
+<button id="settingsBtn">⚙</button>
+
+</header>
+
+<div id="tabs"></div>
+
+<iframe id="viewer"></iframe>
+
+<div class="loading" id="loading">Loading...</div>
+
+<div id="settings">
+
+<h3>Settings</h3>
+
+<label>
+<input type="checkbox" id="darkToggle" checked>
+Dark Mode
+</label>
+
+<br><br>
+
+<button onclick="addBookmark()">⭐ Add Bookmark</button>
+
+</div>
+
+<div id="bookmarks">
+<b>Bookmarks</b>
+<div id="bookmarkList"></div>
+</div>
+
+<script>
+
+let tabs=[]
+let currentTab=0
+
+function newTab(url="https://duckduckgo.com"){
+tabs.push(url)
+currentTab=tabs.length-1
+renderTabs()
+loadPage(url)
+}
+
+function renderTabs(){
+let tabBar=document.getElementById("tabs")
+tabBar.innerHTML=""
+
+tabs.forEach((t,i)=>{
+
+let tab=document.createElement("div")
+tab.className="tab"+(i===currentTab?" active":"")
+tab.innerText="Tab "+(i+1)
+
+tab.onclick=()=>{
+currentTab=i
+renderTabs()
+loadPage(tabs[i])
+}
+
+tabBar.appendChild(tab)
+
+})
+
+}
+
+function loadPage(url){
+
+document.getElementById("loading").style.display="block"
+
+let viewer=document.getElementById("viewer")
+viewer.src=url
+
+viewer.onload=()=>{
+document.getElementById("loading").style.display="none"
+}
+
+}
+
+function search(){
+
+let q=document.getElementById("searchInput").value
+let url="https://duckduckgo.com/?q="+encodeURIComponent(q)
+
+tabs[currentTab]=url
+loadPage(url)
+
+}
+
+document.getElementById("searchBtn").onclick=search
+
+document.getElementById("newTab").onclick=()=>{
+newTab()
+}
+
+document.getElementById("settingsBtn").onclick=()=>{
+let s=document.getElementById("settings")
+s.style.display=s.style.display==="block"?"none":"block"
+}
+
+document.getElementById("darkToggle").onchange=function(){
+
+if(this.checked){
+document.body.style.background="#0f172a"
+document.body.style.color="white"
+}else{
+document.body.style.background="white"
+document.body.style.color="black"
+}
+
+}
+
+function addBookmark(){
+
+let url=tabs[currentTab]
+
+let bookmarks=JSON.parse(localStorage.getItem("bookmarks")||"[]")
+bookmarks.push(url)
+
+localStorage.setItem("bookmarks",JSON.stringify(bookmarks))
+
+loadBookmarks()
+
+}
+
+function loadBookmarks(){
+
+let list=document.getElementById("bookmarkList")
+list.innerHTML=""
+
+let bookmarks=JSON.parse(localStorage.getItem("bookmarks")||"[]")
+
+bookmarks.forEach(b=>{
+
+let div=document.createElement("div")
+div.className="bookmark"
+div.innerText=b
+
+div.onclick=()=>{
+tabs[currentTab]=b
+loadPage(b)
+}
+
+list.appendChild(div)
+
+})
+
+}
+
+loadBookmarks()
+
+newTab()
+
+</script>
+
+</body>
+</html>
